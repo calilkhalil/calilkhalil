@@ -33,7 +33,7 @@ jobs:
           filename: github-metrics.svg
           plugins_errors_fatal: yes
           retries_delay: 15
-          base: header, activity, community, repositories, metadata
+          base: header, activity, community, repositories
           config_timezone: America/Sao_Paulo
           plugin_followup: yes
           plugin_followup_sections: repositories
@@ -56,9 +56,7 @@ jobs:
           plugin_languages: yes
           plugin_languages_limit: 8
           plugin_languages_sections: most-used
-          plugin_languages_colors: >-
-            perl:#13978c, html:#5782ce, java:#9171cb, javascript:#cb8b24,
-            typescript:#2785ac, css:#cb658e, python:#729641, go:#c06c4d
+          plugin_languages_colors: github
           plugin_languages_details: percentage
           plugin_languages_threshold: "0%"
 

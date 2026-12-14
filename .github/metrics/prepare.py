@@ -17,7 +17,7 @@ INVALID = re.compile(r"\b(?:NaN|Infinity|undefined)\b")
 # A successful action can still produce a title with no data, or a plugin error.
 # Require actual content from the expected section of each card.
 CONTENT = {
-    "github-metrics.svg": ("h:h1", "h:span[@class='no-wrap']", "h:footer"),
+    "github-metrics.svg": ("h:h1", "h:span[@class='no-wrap']"),
     "github-metrics-languages.svg": ("h:div[@class='field language details']/h:small",),
     "github-metrics-habits.svg": ("h:ul[@class='facts']/h:li",),
     "github-metrics-notable.svg": ("h:span[@class='name']",),
@@ -58,13 +58,19 @@ def prepare(filename, data):
     body = root.find("s:foreignObject", NS)
     width = int(root.get("width", "0"))
     height = int(root.get("height", "0"))
-    if root.tag != etree.QName(NS["s"], "svg") or body is None or width != 480 or height <= 0:
+    if root.tag != etree.QName(NS["s"], "svg") or body is None or height <= 0:
+        raise ValueError("unexpected SVG layout")
+    wrapper = body.find("h:div", NS)
+    if width not in (480, 488) or wrapper is None:
         raise ValueError("unexpected SVG layout")
     if any("error" in el.get("class", "").split() for el in body.iter()):
         raise ValueError("plugin rendered an error")
 
     if filename == "github-metrics.svg":
         fix_followup(root)
+        for footer in body.findall(".//h:footer", NS):
+            footer.getparent().remove(footer)
+        wrapper.set("class", "items-wrapper panel overview")
     elif filename == "github-metrics-notable.svg":
         # Render one project per row, with its owner as secondary text.
         names = body.findall(".//h:span[@class='name']", NS)
@@ -104,19 +110,64 @@ def prepare(filename, data):
         style.tail = "\n    "
         body.addprevious(style)
     style.text = "\n" + CSS
-    return etree.tostring(root, encoding="utf-8") + b"\n"
+    return root
+
+
+def compose_panels(overview, cards):
+    """Keep the individual renders as fallbacks, but let GitHub wrap two equal columns."""
+    details = etree.Element(overview.tag, nsmap=overview.nsmap)
+    stack = etree.Element(etree.QName(NS["h"], "div"), nsmap={None: NS["h"]})
+    stack.set("class", "panel details")
+    height = 0
+    for card in cards:
+        height += int(card.get("height"))
+        # Only the template stylesheet is local to a card. Apply our theme once.
+        details.append(card.find("s:style", NS))
+        stack.append(card.find("s:foreignObject/h:div", NS))
+
+    style = etree.SubElement(details, etree.QName(NS["s"], "style"), id="profile")
+    style.text = "\n" + CSS
+    etree.SubElement(details, etree.QName(NS["s"], "foreignObject")).append(stack)
+
+    # Use explicit pixel sizes for WebKit and a 4px gutter on every edge.
+    height = max(480, height)
+    for panel in (overview, details):
+        panel.set("width", "488")
+        panel.set("height", str(height + 8))
+        panel.set("viewBox", f"-4 -4 488 {height + 8}")
+        body = panel.find("s:foreignObject", NS)
+        body.set("width", "480")
+        body.set("height", str(height))
+        frame = panel.find("s:rect[@class='frame']", NS)
+        if frame is None:
+            frame = etree.Element(etree.QName(NS["s"], "rect"), width="480", rx="12")
+            frame.set("class", "frame")
+            body.addprevious(frame)
+        frame.set("height", str(height))
+    return details
+
+
+def save(filename, root):
+    Path(filename).write_bytes(etree.tostring(root, encoding="utf-8") + b"\n")
 
 
 def main(renders):
     failed = False
+    cards = {}
     for filename in CONTENT:
         try:
             card = prepare(filename, (renders / filename).read_bytes())
         except (OSError, ValueError, etree.XMLSyntaxError) as error:
             print(f"::error file={filename}::Keeping previous card: {error}")
             failed = True
-            continue
-        Path(filename).write_bytes(card)
+            card = etree.parse(filename).getroot()
+        cards[filename] = card
+        if filename != "github-metrics.svg":
+            save(filename, card)
+    overview = cards.pop("github-metrics.svg")
+    details = compose_panels(overview, cards.values())
+    save("github-metrics.svg", overview)
+    save("github-metrics-details.svg", details)
     return int(failed)
 
 
