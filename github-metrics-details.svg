@@ -10,8 +10,6 @@
   --text: #27292d;
   --muted: #535860;
   --line: #d8dce1;
-  --panel: #fff;
-  --surface: #f7f8f9;
   --open: #1a7f37;
   --merged: #7947d7;
   --closed: #c52933;
@@ -23,8 +21,6 @@
     --text: #ebeced;
     --muted: #a9adb3;
     --line: #303338;
-    --panel: #0a0b0d;
-    --surface: #16181b;
     --open: #56d364;
     --merged: #b392f0;
     --closed: #ff7b72;
@@ -55,15 +51,16 @@ h2.field svg { fill: var(--accent); }
   height: 28px;
   margin: 0;
   padding: 0 10px 0 4px;
-  border: 0;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line);
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   font-size: 14px;
 }
 .contribution strong { color: var(--heading); margin-left: 4px; font-weight: 600; }
 .contribution .name { color: var(--muted); font-size: 13px; margin-left: auto; }
 
-.frame { fill: var(--panel); stroke: var(--line); vector-effect: non-scaling-stroke; }
+.frame { fill: none; stroke: var(--line); vector-effect: non-scaling-stroke; }
 .panel {
   display: flex;
   flex-direction: column;
@@ -75,7 +72,7 @@ h2.field svg { fill: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   .gauge-arc { animation: none; }
 }
-</style><rect width="480" rx="12" class="frame" height="480"/><foreignObject width="480" height="480"><div xmlns="http://www.w3.org/1999/xhtml" class="panel details"><div xmlns:xlink="http://www.w3.org/1999/xlink" class="items-wrapper">
+</style><rect width="480" class="frame" rx="0" height="480"/><foreignObject width="480" height="480"><div xmlns="http://www.w3.org/1999/xhtml" class="panel details"><div xmlns:xlink="http://www.w3.org/1999/xlink" class="items-wrapper">
             <section>
                 <h2 class="field">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">

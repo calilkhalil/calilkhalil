@@ -140,9 +140,10 @@ def compose_panels(overview, cards):
         body.set("height", str(height))
         frame = panel.find("s:rect[@class='frame']", NS)
         if frame is None:
-            frame = etree.Element(etree.QName(NS["s"], "rect"), width="480", rx="12")
+            frame = etree.Element(etree.QName(NS["s"], "rect"), width="480")
             frame.set("class", "frame")
             body.addprevious(frame)
+        frame.set("rx", "0")
         frame.set("height", str(height))
     return details
 
