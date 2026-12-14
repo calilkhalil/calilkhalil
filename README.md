@@ -7,7 +7,6 @@
   <img width="410" src="github-metrics-languages.svg" alt="Most used languages by percentage of code" /><br />
   <img width="410" src="github-metrics-habits.svg" alt="Coding habits based on pushes in the last 30 days" /><br />
   <img width="410" src="github-metrics-notable.svg" alt="Open source projects I’ve contributed to" /><br />
-  <img width="410" src="github-metrics-reactions.svg" alt="Reactions to my recent GitHub comments" /><br />
-  <img width="410" src="github-metrics-fortune.svg" alt="Random fortune" />
+  <img width="410" src="github-metrics-reactions.svg" alt="Reactions to my recent GitHub comments" />
 </p>
 <br clear="both" />

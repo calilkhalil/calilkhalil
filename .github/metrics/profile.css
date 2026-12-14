@@ -1,31 +1,60 @@
 :root {
-  --text: #24292f;
-  --muted: #57606a;
-  --accent: #0969da;
-  --line: #d0d7de;
+  --heading: #16283e;
+  --text: #384e64;
+  --muted: #576b80;
+  --accent: #08796f;
+  --violet: #7756bd;
+  --rose: #bd455e;
+  --line: #dce5ec;
+  --surface: #f4f8fa;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #e6edf3;
-    --muted: #adb7c2;
-    --accent: #79c0ff;
-    --line: #3d444d;
+    --heading: #edf4ff;
+    --text: #c2cfe0;
+    --muted: #9aaec4;
+    --accent: #58d5bf;
+    --violet: #b49afa;
+    --rose: #f3879b;
+    --line: #2b3949;
+    --surface: #151f2b;
   }
-  .calendar .day[fill="#ebedf0"] { fill: #30363d; }
 }
 .items-wrapper { color: var(--text); line-height: 1.2; }
-h1, h2, h3 { color: var(--accent); font-weight: 600; }
+h1 { color: var(--accent); }
 h1 + .row { flex-wrap: nowrap; }
+h2, h3 { color: var(--heading); font-weight: 600; }
 h2 { font-size: 17px; margin-bottom: 4px; }
-h3 { color: var(--text); }
 .field svg { fill: var(--muted); }
 h2.field svg { fill: var(--accent); }
 .field.language.details small, .habits .h-details, footer { color: var(--muted); }
 .field.language.details small, .followup.legend { font-size: 13px; }
-.organization.contribution { border-color: var(--line); align-items: center; }
-.contribution .gauge { transform: none; width: 18px; height: 18px; margin: 0 2px 0 6px; }
-.contribution .icon { margin: 0; filter: none; }
-.largeable-column-fields b { color: var(--text) !important; white-space: normal; }
+.field.language.details small { font-variant-numeric: tabular-nums; }
+
+.calendar .day[fill="#ebedf0"], .bar [fill="#d1d5da"] { fill: var(--line); }
+.calendar .day[fill="#9be9a8"] { fill: #9bddcf; }
+.calendar .day[fill="#40c463"] { fill: #56c3af; }
+.calendar .day[fill="#30a14e"] { fill: #239f90; }
+.calendar .day[fill="#216e39"] { fill: #08796f; }
+.bar [fill="#238636"], .followup [fill="#238636"] { fill: var(--accent); }
+.bar [fill="#8957e5"], .followup [fill="#8957e5"] { fill: var(--violet); }
+.bar [fill="#da3633"], .followup [fill="#da3633"] { fill: var(--rose); }
+.gauge.info { color: var(--accent); }
+.gauge.info .gauge-base { stroke: var(--line); stroke-opacity: 1; }
+
+.organization.contributions { flex-direction: column; gap: 4px; margin: 6px 10px 0; }
+.organization.contribution {
+  align-items: center;
+  height: 28px;
+  margin: 0;
+  padding: 0 10px 0 4px;
+  border: 0;
+  background: var(--surface);
+  font-size: 14px;
+}
+.contribution strong { color: var(--heading); margin-left: 4px; font-weight: 600; }
+.contribution .name { color: var(--muted); font-size: 13px; margin-left: auto; }
+
 footer {
   border-top: 1px solid var(--line);
   padding: 6px 12px 0;

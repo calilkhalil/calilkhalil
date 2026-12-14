@@ -22,7 +22,6 @@ CONTENT = {
     "github-metrics-habits.svg": ("h:ul[@class='facts']/h:li",),
     "github-metrics-notable.svg": ("h:span[@class='name']",),
     "github-metrics-reactions.svg": ("h:span[@class='title nowrap']",),
-    "github-metrics-fortune.svg": ("h:b",),
 }
 
 
@@ -66,6 +65,17 @@ def prepare(filename, data):
 
     if filename == "github-metrics.svg":
         fix_followup(root)
+    elif filename == "github-metrics-notable.svg":
+        # Render one project per row, with its owner as secondary text.
+        names = body.findall(".//h:span[@class='name']", NS)
+        for name in names:
+            owner, _, repo = (name.text or "").partition("/")
+            if repo:
+                project = etree.Element(etree.QName(NS["h"], "strong"))
+                project.text = repo
+                name.addprevious(project)
+                name.text = owner
+        height = 40 + 32 * len(names)
     elif filename == "github-metrics-habits.svg":
         facts = body.find(".//h:ul[@class='facts']", NS)
         if facts is not None and not len(facts):
