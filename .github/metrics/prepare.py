@@ -1,0 +1,114 @@
+"""Prepare the classic Metrics renders for the profile, one card at a time."""
+
+import base64
+import re
+import sys
+from io import BytesIO
+from pathlib import Path
+
+from lxml import etree
+from PIL import Image
+
+
+NS = {"s": "http://www.w3.org/2000/svg", "h": "http://www.w3.org/1999/xhtml"}
+CSS = Path(__file__).with_name("profile.css").read_text(encoding="utf-8")
+INVALID = re.compile(r"\b(?:NaN|Infinity|undefined)\b")
+
+# A successful action can still produce a title with no data, or a plugin error.
+# Require actual content from the expected section of each card.
+CONTENT = {
+    "github-metrics.svg": ("h:h1", "h:span[@class='no-wrap']", "h:footer"),
+    "github-metrics-languages.svg": ("h:div[@class='field language details']/h:small",),
+    "github-metrics-habits.svg": ("h:ul[@class='facts']/h:li",),
+    "github-metrics-notable.svg": ("h:span[@class='name']",),
+    "github-metrics-reactions.svg": ("h:span[@class='title nowrap']",),
+    "github-metrics-fortune.svg": ("h:b",),
+}
+
+
+def fix_followup(root):
+    for mask_id in ("issues-bar", "pr-bar"):
+        mask = root.find(f".//s:mask[@id='{mask_id}']", NS)
+        if mask is None:
+            raise ValueError(f"missing {mask_id}")
+        for rect in mask.getparent().findall("s:rect", NS):
+            # Metrics uses the issues mask for both charts and divides by zero
+            # when a repository has no issues or no pull requests.
+            rect.set("mask", f"url(#{mask_id})")
+            if rect.get("x") == "NaN" and rect.get("width") == "0":
+                rect.set("x", "0")
+
+
+def shrink_avatar(img):
+    # Inline avatars must work inside an <img> without external requests.
+    prefix, data = img.get("src", "").split(",", 1)
+    if not prefix.startswith("data:image/") or not prefix.endswith(";base64"):
+        raise ValueError("expected an embedded avatar")
+    with Image.open(BytesIO(base64.b64decode(data, validate=True))) as avatar:
+        size = 3 * int(img.get("width", "0"))
+        if max(avatar.size) <= size:
+            return
+        avatar.thumbnail((size, size), Image.Resampling.LANCZOS)
+        output = BytesIO()
+        avatar.save(output, format="PNG")
+        img.set("src", "data:image/png;base64," + base64.b64encode(output.getvalue()).decode())
+
+
+def prepare(filename, data):
+    root = etree.fromstring(data, parser=etree.XMLParser(resolve_entities=False))
+    body = root.find("s:foreignObject", NS)
+    width = int(root.get("width", "0"))
+    height = int(root.get("height", "0"))
+    if root.tag != etree.QName(NS["s"], "svg") or body is None or width != 480 or height <= 0:
+        raise ValueError("unexpected SVG layout")
+    if any("error" in el.get("class", "").split() for el in body.iter()):
+        raise ValueError("plugin rendered an error")
+
+    if filename == "github-metrics.svg":
+        fix_followup(root)
+    elif filename == "github-metrics-habits.svg":
+        facts = body.find(".//h:ul[@class='facts']", NS)
+        if facts is not None and not len(facts):
+            item = etree.SubElement(facts, etree.QName(NS["h"], "li"))
+            item.text = "No push data available for the last 30 days."
+            height = max(height, 60)
+
+    for selector in CONTENT[filename]:
+        nodes = body.findall(f".//{selector}", NS)
+        if not nodes or any(not "".join(node.itertext()).strip() for node in nodes):
+            raise ValueError(f"missing data: {selector}")
+    for node in body.iter():
+        if any(INVALID.search(v) for k, v in node.attrib.items() if k != "src"):
+            raise ValueError("invalid SVG attribute")
+    if INVALID.search(" ".join(body.itertext())):
+        raise ValueError("invalid metric")
+
+    for img in body.findall(".//h:img", NS):
+        shrink_avatar(img)
+
+    root.set("height", str(height))
+    root.set("viewBox", f"0 0 {width} {height}")
+    style = root.find("s:style[@id='profile']", NS)
+    if style is None:
+        style = etree.Element(etree.QName(NS["s"], "style"), id="profile")
+        style.tail = "\n    "
+        body.addprevious(style)
+    style.text = "\n" + CSS
+    return etree.tostring(root, encoding="utf-8") + b"\n"
+
+
+def main(renders):
+    failed = False
+    for filename in CONTENT:
+        try:
+            card = prepare(filename, (renders / filename).read_bytes())
+        except (OSError, ValueError, etree.XMLSyntaxError) as error:
+            print(f"::error file={filename}::Keeping previous card: {error}")
+            failed = True
+            continue
+        Path(filename).write_bytes(card)
+    return int(failed)
+
+
+if __name__ == "__main__":
+    sys.exit(main(Path(sys.argv[1])))

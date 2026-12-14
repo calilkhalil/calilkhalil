@@ -1,130 +1,157 @@
 name: Metrics
+
 on:
-  schedule: 
-    - {cron: "0 3 * * *"}  # 00:00 BRT (UTC-3)
-    - {cron: "0 15 * * *"} # 12:00 BRT (UTC-3)
+  schedule:
+    - cron: "0 3,15 * * *" # 00:00 and 12:00 in São Paulo
   workflow_dispatch:
-  push: {branches: ["main"]}
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/metrics.yaml
+      - .github/metrics/**
+
+concurrency:
+  group: profile-metrics
+  cancel-in-progress: false
+
 jobs:
-  github-metrics:
-    runs-on: ubuntu-latest
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
     permissions:
       contents: write
     steps:
-      - uses: lowlighter/metrics@latest
+      # Render locally in /metrics_renders. Each card can fail independently.
+      - name: Activity and repositories
+        uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6 # v3.34
+        timeout-minutes: 5
         with:
           token: ${{ secrets.METRICS_TOKEN }}
-          user: calilkhalil
-          template: classic
+          user: ${{ github.repository_owner }}
+          output_action: none
+          filename: github-metrics.svg
+          plugins_errors_fatal: yes
+          retries_delay: 15
           base: header, activity, community, repositories, metadata
           config_timezone: America/Sao_Paulo
-          extras_css: "svg { transform: scale(1.01); transform-origin: top left; }"
           plugin_followup: yes
           plugin_followup_sections: repositories
           repositories: 1000
           repositories_forks: yes
-  
-  github-metrics-languages:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: lowlighter/metrics@latest
+
+      - name: Languages
+        if: ${{ !cancelled() }}
+        uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6 # v3.34
+        timeout-minutes: 5
         with:
           token: ${{ secrets.ALL_METRICS_TOKEN }}
-          user: calilkhalil
-          template: classic
+          user: ${{ github.repository_owner }}
+          output_action: none
+          filename: github-metrics-languages.svg
+          plugins_errors_fatal: yes
+          retries_delay: 15
           base: ""
-          config_timezone: America/Sao_Paulo
-          extras_css: "svg { transform: scale(1.01); transform-origin: top left; }"
+          repositories_forks: yes
           plugin_languages: yes
           plugin_languages_limit: 8
           plugin_languages_sections: most-used
           plugin_languages_colors: github
           plugin_languages_details: percentage
-          plugin_languages_threshold: 0%
-          plugin_languages_categories: markup, programming
-          plugin_languages_recent_days: 365
-          repositories_forks: yes
-          filename: github-metrics-languages.svg
-  
-  github-metrics-habits:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: dkhokhlov/metrics@master
+          plugin_languages_threshold: "0%"
+
+      # This fork handles PushEvents without a payload.commits array.
+      - name: Coding habits
+        if: ${{ !cancelled() }}
+        uses: dkhokhlov/metrics@ca58c6bb513e4a04afca0ad2e46b943b543f74cc
+        timeout-minutes: 5
         with:
           token: ${{ secrets.ALL_METRICS_TOKEN }}
-          user: calilkhalil
-          template: classic
+          user: ${{ github.repository_owner }}
+          output_action: none
+          filename: github-metrics-habits.svg
+          plugins_errors_fatal: yes
+          retries_delay: 15
           base: ""
           config_timezone: America/Sao_Paulo
-          extras_css: "svg { transform: scale(1.01); transform-origin: top left; }"
-          users_ignored: github-actions[bot], dependabot[bot], dependabot-preview[bot]
+          repositories_forks: yes
           plugin_habits: yes
           plugin_habits_facts: yes
           plugin_habits_charts: no
           plugin_habits_days: 30
           plugin_habits_from: 1000
-          plugin_habits_languages_limit: 8
-          plugin_habits_trim: yes
-          repositories_forks: yes
-          filename: github-metrics-habits.svg
-  
-  github-metrics-notable:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: lowlighter/metrics@latest
+
+      - name: Notable contributions
+        if: ${{ !cancelled() }}
+        uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6 # v3.34
+        timeout-minutes: 5
         with:
           token: ${{ secrets.ALL_METRICS_TOKEN }}
-          user: calilkhalil
-          template: classic
+          user: ${{ github.repository_owner }}
+          output_action: none
+          filename: github-metrics-notable.svg
+          plugins_errors_fatal: yes
+          retries_delay: 15
           base: ""
-          config_timezone: America/Sao_Paulo
-          extras_css: "svg { transform: scale(1); transform-origin: top left; }"
           plugin_notable: yes
           plugin_notable_repositories: yes
           plugin_notable_indepth: yes
           plugin_notable_from: all
           plugin_notable_types: commit
-          plugin_notable_filter: stars:>285
-          filename: github-metrics-notable.svg
-  
-  github-metrics-fortune:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: lowlighter/metrics@latest
+          plugin_notable_filter: "stars:>285"
+
+      - name: Fortune
+        if: ${{ !cancelled() }}
+        uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6 # v3.34
+        timeout-minutes: 5
         with:
-          token: ${{ secrets.ALL_METRICS_TOKEN }}
-          user: calilkhalil
-          template: classic
-          base: ""
-          config_timezone: America/Sao_Paulo
-          extras_css: "svg { transform: scale(1.01); transform-origin: top left; }"
-          plugin_fortune: yes
-          repositories_forks: yes
+          token: NOT_NEEDED
+          output_action: none
           filename: github-metrics-fortune.svg
-  
-  github-metrics-reactions:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: lowlighter/metrics@latest
+          plugins_errors_fatal: yes
+          retries_delay: 15
+          base: ""
+          plugin_fortune: yes
+
+      - name: Comment reactions
+        if: ${{ !cancelled() }}
+        uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6 # v3.34
+        timeout-minutes: 5
         with:
           token: ${{ secrets.ALL_METRICS_TOKEN }}
-          user: calilkhalil
-          template: classic
+          user: ${{ github.repository_owner }}
+          output_action: none
+          filename: github-metrics-reactions.svg
+          plugins_errors_fatal: yes
+          retries_delay: 15
           base: ""
-          config_timezone: America/Sao_Paulo
-          extras_css: "svg { transform: scale(1.01); transform-origin: top left; }"
+          repositories_forks: yes
           plugin_reactions: yes
           plugin_reactions_limit: 200
           plugin_reactions_details: percentage
-          repositories_forks: yes
-          filename: github-metrics-reactions.svg
+
+      - name: Check out current main
+        if: ${{ !cancelled() }}
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Validate cards and publish one update
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/metrics"
+          source "$RUNNER_TEMP/metrics/bin/activate"
+          python -m pip install --only-binary=:all: -r .github/metrics/requirements.txt
+
+          # Keep valid updates, but report any rejected cards as a failed run.
+          status=0
+          python .github/metrics/prepare.py /metrics_renders || status=$?
+          git add -- github-metrics*.svg
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Update profile metrics'
+            git push origin HEAD:main
+          fi
+          exit "$status"
