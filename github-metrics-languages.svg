@@ -92,14 +92,14 @@ h2.field svg { fill: var(--accent); }
                         <rect x="0" y="0" width="460" height="8" fill="white" rx="5"/>
                     </mask>
                     <rect mask="url(#languages-bar)" x="0" y="0" width="0" height="8" fill="#d1d5da"/>
-                    <rect mask="url(#languages-bar)" x="0" y="0" width="199.58048193862987" height="8" fill="#0298c3"/>
-                    <rect mask="url(#languages-bar)" x="199.58048193862987" y="0" width="124.77851803624789" height="8" fill="#e34c26"/>
-                    <rect mask="url(#languages-bar)" x="324.35899997487775" y="0" width="111.56254688410168" height="8" fill="#b07219"/>
-                    <rect mask="url(#languages-bar)" x="435.9215468589794" y="0" width="12.419320018228891" height="8" fill="#f1e05a"/>
-                    <rect mask="url(#languages-bar)" x="448.3408668772083" y="0" width="5.44453876374592" height="8" fill="#3178c6"/>
-                    <rect mask="url(#languages-bar)" x="453.78540564095425" y="0" width="2.1940374340276856" height="8" fill="#663399"/>
-                    <rect mask="url(#languages-bar)" x="455.97944307498193" y="0" width="2.0782455889911025" height="8" fill="#3572A5"/>
-                    <rect mask="url(#languages-bar)" x="458.05768866397307" y="0" width="1.9423113360269706" height="8" fill="#00ADD8"/>
+                    <rect mask="url(#languages-bar)" x="0" y="0" width="200.22926728541688" height="8" fill="#0298c3"/>
+                    <rect mask="url(#languages-bar)" x="200.22926728541688" y="0" width="124.94175496207208" height="8" fill="#e34c26"/>
+                    <rect mask="url(#languages-bar)" x="325.17102224748896" y="0" width="111.92520832757339" height="8" fill="#b07219"/>
+                    <rect mask="url(#languages-bar)" x="437.0962305750624" y="0" width="12.80345637524906" height="8" fill="#f1e05a"/>
+                    <rect mask="url(#languages-bar)" x="449.89968695031143" y="0" width="3.418925059547927" height="8" fill="#663399"/>
+                    <rect mask="url(#languages-bar)" x="453.31861200985935" y="0" width="2.647761257927345" height="8" fill="#3178c6"/>
+                    <rect mask="url(#languages-bar)" x="455.9663732677867" y="0" width="2.085001436416988" height="8" fill="#3572A5"/>
+                    <rect mask="url(#languages-bar)" x="458.0513747042037" y="0" width="1.9486252957963435" height="8" fill="#00ADD8"/>
                 </svg>
                 <div class="row fill-width">
                     <section>
@@ -111,7 +111,7 @@ h2.field svg { fill: var(--accent); }
                                 Perl
                             </div>
                             <small>
-                                <div>43.39%</div>
+                                <div>43.53%</div>
                             </small>
                         </div>
                         <div class="field language details">
@@ -122,18 +122,18 @@ h2.field svg { fill: var(--accent); }
                                 Java
                             </div>
                             <small>
-                                <div>24.25%</div>
+                                <div>24.33%</div>
                             </small>
                         </div>
                         <div class="field language details">
                             <div class="field">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
-                                    <path fill="#3178c6" fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8z"/>
+                                    <path fill="#663399" fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8z"/>
                                 </svg>
-                                TypeScript
+                                CSS
                             </div>
                             <small>
-                                <div>1.18%</div>
+                                <div>0.74%</div>
                             </small>
                         </div>
                         <div class="field language details">
@@ -157,7 +157,7 @@ h2.field svg { fill: var(--accent); }
                                 HTML
                             </div>
                             <small>
-                                <div>27.13%</div>
+                                <div>27.16%</div>
                             </small>
                         </div>
                         <div class="field language details">
@@ -168,18 +168,18 @@ h2.field svg { fill: var(--accent); }
                                 JavaScript
                             </div>
                             <small>
-                                <div>2.7%</div>
+                                <div>2.78%</div>
                             </small>
                         </div>
                         <div class="field language details">
                             <div class="field">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
-                                    <path fill="#663399" fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8z"/>
+                                    <path fill="#3178c6" fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8z"/>
                                 </svg>
-                                CSS
+                                TypeScript
                             </div>
                             <small>
-                                <div>0.48%</div>
+                                <div>0.58%</div>
                             </small>
                         </div>
                         <div class="field language details">
